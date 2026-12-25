@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<!--csp-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peluk Pelan</title>
+<meta name="description" content="Pelukan pelan buat hati yang lagi capek.">
+<meta name="theme-color" content="#0d1233">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Peluk Pelan">
+<meta property="og:description" content="Pelukan pelan buat hati yang lagi capek.">
+<meta property="og:url" content="%ALAMAT%">
+<meta property="og:image" content="%ALAMAT%sampul.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dua sahabat kecil berpelukan di teras pada malam hari">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="./ikon-180.png">
+<link rel="preload" href="/src/aset/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/gaya.css">
+</head>
+<body>
+<div class="langit" aria-hidden="true">
+  <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i>
+  <div class="bintang"></div><div class="bulan"></div>
+</div>
+
+<main>
+<section id="kamar" class="adegan">
+  <div class="seni" role="img" aria-label="Kamar malam hari. Hujan di jendela, seekor kucing tidur, dan sosok kecil berkepala bulat duduk sendirian dengan hati merah muda yang menyala redup."></div>
+  <div class="isi">
+    <p class="nama">Peluk Pelan</p>
+    <div class="sapa">
+      <h1 id="salam">Capek, ya, hari ini?</h1>
+      <script>(function(){var h=new Date().getHours(),s=h>=21||h<5?'Belum tidur, ya?':h<11?'Pagi ini berat, ya?':h<18?'Capek, ya, hari ini?':'Akhirnya malam juga.';document.documentElement.className='js';document.getElementById('salam').textContent=s})()</script>
+      <p class="ganti" aria-live="polite"><span class="a">Sini, duduk sebentar.</span><span class="b">Nah, sekarang kamu nggak sendirian.</span></p>
+    </div>
+    <button id="lampu" class="hanya-js" type="button" aria-pressed="false"><span class="label">Nyalakan lampunya</span></button>
+    <noscript><img class="gambar-noscript" src="./sampul.jpg" width="1200" height="630" alt="Dua sahabat kecil berpelukan di teras pada malam hari"></noscript>
+    <div class="aksi">
+      <a class="tombol utama" href="%VIDEO_UTAMA%">Tonton videonya</a>
+      <a class="tombol" href="%SAWERIA%">Request cerita</a>
+    </div>
+  </div>
+</section>
+
+<section id="peluk" class="adegan">
+  <div class="seni" role="img" aria-label="Teras rumah di malam hari. Sahabat berwarna kuning berjalan mendekat lalu memeluk sosok putih."></div>
+  <div class="isi">
+    <h2 class="ganti" aria-live="polite"><span class="a">Tahan hatinya sebentar.</span><span class="b">Pelan-pelan aja, ya.</span></h2>
+  </div>
+  <button id="hati" class="hanya-js" type="button" aria-label="Tahan hatinya sebentar"></button>
+</section>
+
+<section id="lepas" class="adegan">
+  <div class="seni" role="img" aria-label="Padang rumput di bawah langit ungu. Dua sahabat duduk melihat ke langit."></div>
+  <div class="isi">
+    <h2 id="lepas-judul">Apa yang masih kamu ulang di kepala?</h2>
+    <div class="meja hanya-js">
+      <div class="kertas">
+        <textarea id="pikiran" maxlength="200" rows="5" autocomplete="off" spellcheck="false" aria-labelledby="lepas-judul" aria-describedby="catatan"></textarea>
+        <span class="hitung" aria-hidden="true"></span>
+      </div>
+      <button id="lepaskan" class="tombol utama" type="button">Lepaskan</button>
+    </div>
+    <p class="catatan" id="catatan">Tulisanmu tidak disimpan dan tidak dikirim ke siapa pun.</p>
+    <p class="sudah" role="status"></p>
+    <p class="tenang">Kalau rasanya terlalu berat atau kamu merasa tidak aman, tolong hubungi orang yang kamu percaya, tenaga profesional, atau layanan darurat di tempatmu.</p>
+  </div>
+</section>
+
+<section id="video" class="adegan">
+  <div class="seni" role="img" aria-label="Kota di malam hari. Jendela-jendelanya padam satu per satu."></div>
+  <div class="isi">
+    <h2>Temani malammu</h2>
+    <div class="gedung">
+      <a class="jendela j1" href="%VIDEO_RUMAH%">
+        <span class="kusen"><img src="/src/aset/video-rumah.webp" width="640" height="360" loading="lazy" decoding="async" alt=""></span>
+        <span class="judul">Buat Kamu yang Malam Ini Kangen Rumah</span>
+      </a>
+      <a class="jendela j2" href="%VIDEO_SEMUANYA%">
+        <span class="kusen"><img src="/src/aset/video-semuanya.webp" width="640" height="360" loading="lazy" decoding="async" alt=""></span>
+        <span class="judul">Cuma Kamu yang Membaca Semuanya</span>
+      </a>
+      <a class="jendela j3" href="%YOUTUBE%">
+        <span class="kusen"></span>
+        <span class="judul">Lihat semua video</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="cerita" class="adegan">
+  <div class="seni" role="img" aria-label="Kotak surat tua di atas bukit saat fajar. Surat-surat melayang masuk perlahan."></div>
+  <div class="isi">
+    <h2>Mau ceritamu dianimasikan?</h2>
+    <p class="teks">Tulis ceritamu di kolom Pesan. Dukungannya seikhlasnya. Semua cerita dibuat bergantian sesuai antrean, dan yang mirip bisa digabung dalam satu video. Nama dan detail pribadimu akan disamarkan.</p>
+    <a class="tombol utama" href="%SAWERIA%">Kirim ceritaku</a>
+    <p class="kecil">Kamu akan dibawa ke Saweria.</p>
+  </div>
+</section>
+
+<section id="pagi" class="adegan">
+  <div class="seni" role="img" aria-label="Matahari terbit. Dua sahabat duduk berdampingan di atas bukit, burung-burung kertas terbang lewat."></div>
+  <div class="isi">
+    <h2>Kamu sudah sampai pagi. Terima kasih sudah bertahan.</h2>
+    <nav class="ikuti" aria-label="Peluk Pelan">
+      <a class="tombol utama" href="%YOUTUBE%">YouTube</a>
+      <a class="tombol" href="%TIKTOK%">TikTok</a>
+      <a class="tombol" href="%INSTAGRAM%">Instagram</a>
+    </nav>
+    <footer>Peluk Pelan. Pelukan pelan buat hati yang lagi capek.</footer>
+  </div>
+</section>
+</main>
+
+<canvas id="partikel" aria-hidden="true"></canvas>
+<div class="serat" aria-hidden="true"></div>
+<button id="suara" class="hanya-js" type="button" aria-pressed="false">Suara</button>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
