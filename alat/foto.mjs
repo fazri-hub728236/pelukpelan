@@ -2,7 +2,7 @@
 import { chromium } from 'playwright-core';
 const [, , url, out, uk, langkah] = process.argv, [w, h] = uk.split('x').map(Number);
 const b = await chromium.launch({ channel: 'chrome' }), hp = w < 700;
-const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: hp ? 2 : 1, isMobile: hp, hasTouch: hp, reducedMotion: process.env.TENANG ? 'reduce' : 'no-preference' }), p = await c.newPage();
+const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: hp ? 2 : 1, isMobile: hp, hasTouch: hp, reducedMotion: process.env.TENANG ? 'reduce' : 'no-preference' }), p = await c.newPage(); p.setDefaultTimeout(5000);
 p.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(m.type(), m.text())); p.on('pageerror', (e) => console.log('ERR', e.message));
 await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(900);
 const ke = async (s, a = 0) => { await p.evaluate(([s, a]) => { const e = document.querySelector(s).getBoundingClientRect(); scrollTo(0, scrollY + e.top + a * innerHeight); }, [s, a]); await p.waitForTimeout(900); }, foto = (n) => p.screenshot({ path: `${out}/${uk}-${n}.png` });

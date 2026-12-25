@@ -9,13 +9,18 @@ interface Warna { d: string[]; l: string[]; g: string; k: string[]; t: string[];
 const DINGIN: Warna = { d: ['#12163f', '#23265f', '#322f72'], l: ['#2b2a66', '#17184a'], g: '#0f1036', k: ['#3d3873', '#2a2859'], t: ['#4a4386', '#33306a'], kain: ['#4b478d', '#37356f'], rug: ['#4c3f82', '#37306b'], cuci: ['#5a55a8', '#0b0e33'], hijau: ['#35557a', '#26406a'], kertas: '#7f7cb8' };
 const HANGAT: Warna = { d: ['#4a2347', '#85434f', '#a85c55'], l: ['#94504a', '#4f2743'], g: '#3d1a35', k: ['#a8634f', '#7a3f48'], t: ['#c06a62', '#8f4a57'], kain: ['#d98872', '#b0615f'], rug: ['#e09a78', '#b5665f'], cuci: ['#e08f6a', '#3f1a3c'], hijau: ['#7c9a74', '#567a66'], kertas: '#ffe3bd' };
 
-function latar(W: Warna): string {
+/** how far wall and floor go on outside the picture, in units: to both sides, above, below */
+interface Luas { s: number; a: number; b: number }
+
+function latar(W: Warna, X: Luas): string {
   const G = lg([[0, W.d[0]], [0.42, W.d[1]], [1, W.d[2]]]), L = lg([[0, W.l[0]], [1, W.l[1]]]), K = lg([[0, W.k[0]], [1, W.k[1]]]), T = lg([[0, W.t[0]], [1, W.t[1]]], 1, 0), B = lg([[0, W.kain[0]], [1, W.kain[1]]]), st = `stroke="${W.g}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
-  let s = `<defs>${G[0]}${L[0]}${K[0]}${T[0]}${B[0]}</defs><rect width="1600" height="720" fill="${G[1]}"/>${cuci(1600, 700, 3, W.cuci, 0.2, 14)}`;
+  const x0 = -X.s, x1 = 1600 + X.s, y1 = 900 + X.b, lebar = x1 - x0;
+  let s = `<defs>${G[0]}${L[0]}${K[0]}${T[0]}${B[0]}</defs>${X.a ? `<rect x="${x0}" y="${-X.a}" width="${lebar}" height="${X.a + 1}" fill="${W.d[0]}"/>` : ''}<rect x="${x0}" width="${lebar}" height="720" fill="${G[1]}"/>${cuci(1600, 700, 3, W.cuci, 0.2, 14)}`;
   // floor with boards
-  s += `<rect y="700" width="1600" height="200" fill="${L[1]}"/><g stroke="${W.g}" stroke-opacity=".38" stroke-width="2" fill="none">`;
-  for (let i = -9; i <= 9; i++) s += `<path d="M${800 + i * 74} 702L${800 + i * 150} 900"/>`; s += '<path d="M0 748H1600M0 812H1600" stroke-opacity=".2"/></g>';
-  s += `<rect y="686" width="1600" height="16" fill="${W.k[0]}" stroke-opacity=".6" ${st}/>`;
+  s += `${X.b ? `<rect x="${x0}" y="899" width="${lebar}" height="${X.b + 1}" fill="${W.l[1]}"/>` : ''}<rect x="${x0}" y="700" width="${lebar}" height="200" fill="${L[1]}"/><g stroke="${W.g}" stroke-opacity=".38" stroke-width="2" fill="none">`;
+  const n = X.s ? Math.ceil((800 + X.s) / 74) : 9; for (let i = -n; i <= n; i++) { const t = Math.min(y1 - 702, i ? (800 + X.s - 74 * Math.abs(i)) / (0.384 * Math.abs(i)) : y1); if (t > 0) s += `<path d="M${800 + i * 74} 702L${f1(800 + i * (74 + 0.384 * t))} ${f1(702 + t)}"/>`; }
+  s += `<path d="M${x0} 748H${x1}M${x0} 812H${x1}${X.b ? `M${x0} 896H${x1}` : ''}" stroke-opacity=".2"/></g>`;
+  s += `<rect x="${x0}" y="686" width="${lebar}" height="16" fill="${W.k[0]}" stroke-opacity=".6" ${st}/>`;
   // bed on the left
   s += `<path d="M96 720V470Q100 448 124 450L150 452V720Z" fill="${K[1]}" ${st}/><path d="M130 640Q300 612 540 640V730H130Z" fill="${B[1]}" ${st}/><path d="M160 640Q150 590 210 586Q300 578 318 596Q334 640 300 646Q220 656 160 640Z" fill="${W.kertas}" fill-opacity=".85" ${st}/><path d="M300 646Q420 600 548 636Q566 700 556 748Q470 730 420 748Q350 726 296 744Q280 690 300 646Z" fill="${W.rug[0]}" ${st}/><path d="M360 640Q350 690 366 734M450 626Q452 690 440 738M510 630Q520 690 512 738" fill="none" stroke-opacity=".35" ${st}/><path d="M130 730V790M546 748V790" stroke-width="12" ${st}/>`;
   // pictures on a string
@@ -47,16 +52,24 @@ function kucing(): string { const f = lg([[0, 'var(--ka)'], [1, 'var(--kb)']]), 
 
 export const kamar: Adegan = (el) => {
   const seni = el.querySelector<HTMLElement>('.seni')!, G = rg([[0, '#ffdf9f', 0.85], [0.28, '#ffc07a', 0.42], [0.62, '#ff9a6a', 0.14], [1, '#ff9a6a', 0]]);
-  const dua = (a: string, b: string, w: number, h: number, o: Parameters<typeof lapis>[3]) => lapis(`<div style="position:absolute;inset:0">${svg(w, h, a, 'dingin', 'position:absolute;inset:0')}${svg(w, h, b, 'hangat', 'position:absolute;inset:0')}</div>`, w, h, o);
+  const pasangan = (a: string, b: string, w: number, h: number) => `<div style="position:absolute;inset:0">${svg(w, h, a, 'dingin', 'position:absolute;inset:0')}${svg(w, h, b, 'hangat', 'position:absolute;inset:0')}</div>`;
+  const dua = (a: string, b: string, w: number, h: number, o: Parameters<typeof lapis>[3]) => lapis(pasangan(a, b, w, h), w, h, o);
   seni.innerHTML = lapis(jendela(), 1600, 900) + `<div class="lapis kaca" style="left:50%;margin-left:calc(var(--u)*-144);top:calc(var(--u)*254);width:calc(var(--u)*288);height:calc(var(--u)*306)"><i>${hujan()}</i><i style="transform-origin:0 0">${hujan()}</i>${svg(288, 306, `<g fill="#dfe6ff" fill-opacity=".8">${[[40, 0], [92, -3.2], [176, -6], [214, -1.6], [252, -7.4]].map(([x, d]) => `<path class="tetes" style="animation-delay:${d}s" d="M${x} 20q4.500 7 0 10q-4.500 -3 0 -10Z"/>`).join('')}</g>`, '', 'position:absolute;inset:0')}</div>`
     // the wall has a hole where the window is
-    + dua(lubang(latar(DINGIN), 'a') + bingkai('#6d68ad', '#17184a'), lubang(latar(HANGAT), 'b') + bingkai('#f0b48a', '#5a2a38'), 1600, 900, {})
+    + lapis('<div></div>', 1600, 900, { kelas: 'tembok' })
     + lapis(kabur(0, 0, 0, 0, '#000') + `<defs>${G[0]}</defs><circle cx="450" cy="450" r="450" fill="${G[1]}"/>`, 900, 900, { x: 155, y: 180, kelas: 'hangat' })
     + dua(lampu(false), lampu(true), 150, 300, { x: 155, y: 470 })
     + lapis(`<g id="kam-bay">${kabur(260, 268, 105, 15, '#0d0c33', 0.7)}${kabur(100, 262, 90, 13, '#0d0c33', 0.6)}</g>`, 460, 300, { x: -35, y: 484 })
     + lapis(svg(200, 100, kucing(), 'kc'), 200, 100, { x: -114, y: 655 })
     + lapis('<g id="kam-tokoh"></g>', 460, 300, { x: -35, y: 484, kelas: 'orang' })
     + lapis(kabur(210, 210, 210, 210, '#ffcf8a', 0.42), 420, 420, { x: 155, y: 335, kelas: 'hangat' });
+  // in a wide or low window the picture does not reach the edges: wall and floor go on as far as the window needs it, and no further, because large layers cost memory
+  const tembok = seni.querySelector<HTMLElement>('.tembok')!; let kini = '';
+  const luaskan = () => {
+    const u = tembok.offsetWidth / 1600, y = seni.offsetTop, p = (v: number) => Math.max(0, Math.ceil((v + 10) / 50) * 50), X = { s: p(innerWidth / 2 / u - 800), a: p(y / u), b: p((el.offsetHeight - y) / u - 900) }, j = [X.s, X.a, X.b].join();
+    if (j !== kini) { kini = j; tembok.innerHTML = pasangan(lubang(latar(DINGIN, X), 'a', X) + bingkai('#6d68ad', '#17184a'), lubang(latar(HANGAT, X), 'b', X) + bingkai('#f0b48a', '#5a2a38'), 1600, 900); }
+  };
+  luaskan(); addEventListener('resize', luaskan);
   const W = new Tokoh(seni.querySelector('#kam-tokoh') as SVGGElement, { S: 235 }); W.x = 262; W.y = 262;
   const tombol = document.querySelector<HTMLButtonElement>('#lampu')!; let nyala = 0, target = 0;
   tombol.addEventListener('click', () => {
@@ -69,4 +82,4 @@ export const kamar: Adegan = (el) => {
   };
 };
 /** cuts the window out of the wall */
-function lubang(s: string, n: string): string { return `<defs><mask id="lb${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect width="1600" height="900" fill="#fff"/><path d="M656 560V340Q660 256 800 254Q940 256 944 340V560Z" fill="#000"/></mask></defs><g mask="url(#lb${n})">${s}</g>`; }
+function lubang(s: string, n: string, X: Luas): string { const q = `x="${-X.s}" y="${-X.a}" width="${1600 + 2 * X.s}" height="${900 + X.a + X.b}"`; return `<defs><mask id="lb${n}" maskUnits="userSpaceOnUse" ${q}><rect ${q} fill="#fff"/><path d="M656 560V340Q660 256 800 254Q940 256 944 340V560Z" fill="#000"/></mask></defs><g mask="url(#lb${n})">${s}</g>`; }

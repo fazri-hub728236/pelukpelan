@@ -29,4 +29,4 @@ No tracking, no cookies, no storage, no backend. The thought written in scene 3 
 
 ## Credits
 
-Fonts: Quicksand and Atkinson Hyperlegible (SIL Open Font License). Animation: GSAP. The drawings and the character are original work for Peluk Pelan.
+Fonts: Quicksand and Atkinson Hyperlegible (SIL Open Font License). Animation: GSAP. The drawings and the character are original work for Peluk Pelan. The logos of YouTube, Instagram, TikTok and Saweria belong to their owners; the shapes come from Simple Icons and, for Saweria, from saweria.co.

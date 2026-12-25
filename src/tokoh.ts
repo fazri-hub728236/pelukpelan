@@ -1,13 +1,14 @@
 // The character: round head, simple face, small body, glowing heart. Proportions, joints, hands and feet follow the
 // drawing engine of the films. Local unit: 100 = about two thirds of the figure, ground at y 0, up is negative.
-import { cl, f1, HATI, id, lerp, lv, sm, type V } from './alat';
+import { cl, f1, halus, HATI, id, lerp, lv, sm, type V } from './alat';
 import { KAKI, TANGAN } from './tangan';
 
 const NS = 'http://www.w3.org/2000/svg';
 const UK = { paha: 30.5, F: 17.2, atas: 21.2, bawah: 20.2, telapak: 8.2, kepala: 23.5 };
 type Titik = [number, number, number];
 
-export interface Lengan { S: V; H: V; s: number; pose: string; da: number; m: number; u?: number }
+/** S shoulder, H wrist, s side of the elbow, da turn of the hand, m -1 mirrors it, l visible length of the two bones when the arm points away from us */
+export interface Lengan { S: V; H: V; s: number; pose: string; da: number; m: number; u?: number; l?: V }
 export interface Kaki { x: number; y: number; th: number }
 export interface Muka { yaw: number; pitch: number; buka: number; senyum: number; alis: number; merah: number; px: number; py: number }
 export interface Pose { p: V; n: V; k: V; ht: number; muka: Muka; lj: Lengan; ld: Lengan; kj: Kaki; kd: Kaki }
@@ -45,6 +46,13 @@ function kulit(P: Titik[]): string {
   const e = f1(P[N - 1][2]), s = f1(P[0][2]);
   return `M${L.join('L')}A${e} ${e} 0 0 0 ${R.reverse().join('L')}A${s} ${s} 0 0 0 ${L[0]}Z`;
 }
+/** a straight tube, for a thigh */
+const tabung = (a: V, b: V, r: V3): Titik[] => Array.from({ length: 9 }, (_, i) => { const k = i / 8; return [...lv(a, b, k), k < 0.5 ? lerp(r[0], r[1], sm(k * 2)) : lerp(r[1], r[2], sm(k * 2 - 1))] as Titik; });
+/** the back seen from behind: shoulders, waist and hips in one line, the seat flat on the ground */
+function punggung(n: V, p: V): string {
+  const s: V = [p[0], 0.7], W = [[0, 4.4], [0.16, 7.5], [0.34, 8.1], [0.52, 7.9], [0.68, 8.7], [0.81, 10.5], [0.92, 11.7]], t = (q: number) => W.map(([k, w]): V => { const c = lv(n, s, k); return [c[0] + q * w, c[1]]; });
+  return halus([...t(-1), [s[0] - 8.6, 0.3], s, [s[0] + 8.6, 0.3], ...t(1).reverse()], true);
+}
 /** line inside the tube, on the side away from the light */
 const teduh = (P: Titik[]) => 'M' + P.map(([x, y, r]) => f1(x + 0.38 * r) + ' ' + f1(y + 0.42 * r)).join('L');
 
@@ -71,7 +79,8 @@ class Anggota {
   }
 }
 
-export interface Opsi { kelas?: string; S: number; hati?: boolean; belakang?: boolean }
+/** belakang: seen from behind, sitting with folded legs; the two numbers say how far the left and the right knee point outwards */
+export interface Opsi { kelas?: string; S: number; hati?: boolean; belakang?: V }
 export class Tokoh {
   jauh: SVGGElement; badan: SVGGElement; lengan: SVGGElement; kepala: SVGGElement; hati: SVGGElement;
   x = 0; y = 0; d = 1; S: number;
@@ -85,13 +94,13 @@ export class Tokoh {
     const g = () => { const e = el('g', k, induk) as SVGGElement; e.style.setProperty('--isi', `url(#${this.gr})`); return e; };
     this.jauh = g(); this.badan = g(); this.kepala = g(); this.lengan = g(); this.hati = g();
     const luar = el('g', '', this.badan);
-    const lj = new Anggota(this.jauh, 'jauh', false), kj = new Anggota(this.jauh, 'jauh', false);
+    const lj = new Anggota(this.jauh, o.belakang ? '' : 'jauh', false), kj = new Anggota(this.jauh, 'jauh', false);
     this.bE = el('path', 'e', luar);
     const pinggir = el('g', '', luar);
     this.bF = el('path', 'b', this.badan); this.bT = el('path', 't', this.badan);
     const kd = new Anggota(this.badan, '', true, pinggir), ld = new Anggota(this.lengan, '', true, pinggir);
     this.L = { lj, ld, kj, kd };
-    if (o.belakang) { this.jauh.style.display = 'none'; kd.g.setAttribute('display', 'none'); kd.luar!.setAttribute('display', 'none'); }
+    if (o.belakang) { for (const e of [kj.g, kd.g, kd.luar!]) e.setAttribute('display', 'none'); this.sila(o.belakang, luar); }
     // head
     this.K = el('g', '', this.kepala);
     this.K.innerHTML = `<ellipse class="e" rx="23.5" ry="22.7"/><ellipse rx="23.5" ry="22.7" fill="url(#${hd})"/>`;
@@ -99,13 +108,23 @@ export class Tokoh {
     if (o.hati === false) this.hati.remove();
     else this.hati.insertAdjacentHTML('beforeend', `<g><g class="detak"><circle r="24" fill="url(#${sr})"/><g transform="scale(.15)"><path d="${HATI}" fill="url(#${sh})"/><ellipse cx="-17" cy="-15" rx="7" ry="4.6" transform="rotate(-34 -17 -15)" fill="#fff" fill-opacity=".6"/></g></g></g>`);
   }
+  /** folded legs from behind: the thighs lead away to the raised knees, the foot of the other leg rests under each knee */
+  private sila(L: V, luar: Element) {
+    L.forEach((x, i) => {
+      const q = i ? 1 : -1, d = kulit(tabung([q * 5.4, -7.4], [q * x, -10.4], [7.9, 6.5, 5.3]));
+      el('path', 'e', luar).setAttribute('d', d); const f = el('path', 'b', this.badan); f.setAttribute('d', d); this.badan.insertBefore(f, this.bF);
+      const k = el('g', 'jauh', this.jauh); k.innerHTML = `<g class="kk" transform="translate(${f1(q * (x - 13.4))} 0) scale(${(q * UK.F) / 100} ${UK.F / 100})">${KAKI.sisi}</g>`;
+      // the fold between hip and thigh
+      const g = id('s'); this.badan.insertAdjacentHTML('beforeend', `<linearGradient id="${g}" x2="0" y2="1"><stop class="se" stop-opacity="0"/><stop offset=".45" class="se" stop-opacity=".9"/><stop offset="1" class="se" stop-opacity=".55"/></linearGradient><path d="M${q * 9.8} -14.4Q${q * 13.2} -6.500 ${q * 9.4} -.3" fill="none" stroke="url(#${g})" stroke-width="1.05" stroke-linecap="round"/>`);
+    });
+  }
   /** where the heart is, in the units of the parent */
   titikHati(P: Pose): V { const c = lv(P.n, P.p, 0.32), z = this.S / 100; return [this.x + (c[0] + 1.8) * z * this.d, this.y + c[1] * z]; }
   set(P: Pose, kedip = 0) {
     const z = this.S / 100, T = `translate(${f1(this.x)} ${f1(this.y)}) scale(${(z * this.d).toFixed(4)} ${z.toFixed(4)})`;
     for (const g of [this.jauh, this.badan, this.lengan, this.kepala, this.hati]) sa(g, 'transform', T);
     // legs
-    for (const q of ['kj', 'kd'] as const) {
+    if (!this.o.belakang) for (const q of ['kj', 'kd'] as const) {
       const k = P[q], F = UK.F, th = k.th, c = Math.cos(th), s = Math.sin(th), px = 0.445 * F, ax = -px, ay = -0.3 * F, A: V = th > 0 ? [k.x + px + ax * c - ay * s, k.y + ax * s + ay * c] : [k.x, k.y - 0.3 * F];
       const [E, Z] = sendi(P.p, A, UK.paha, UK.paha, -1), a = this.L[q];
       a.set(alur(P.p, E, Z, [6.6, 4.6, 3.0], 0.24));
@@ -115,13 +134,13 @@ export class Tokoh {
     }
     // arms
     for (const q of ['lj', 'ld'] as const) {
-      const k = P[q], [E, Z] = sendi(k.S, k.H, UK.atas, UK.bawah, k.s), a = this.L[q], w = Math.atan2(Z[1] - E[1], Z[0] - E[0]) + k.da, u = (UK.telapak * (k.u || 1)) / 100;
+      const k = P[q], [E, Z] = sendi(k.S, k.H, ...(k.l || [UK.atas, UK.bawah] as V), k.s), a = this.L[q], w = Math.atan2(Z[1] - E[1], Z[0] - E[0]) + k.da, u = (UK.telapak * (k.u || 1)) / 100;
       a.set(alur(k.S, E, Z, [4.0, 3.4, 2.65], 0.34));
       a.isi(k.pose, TANGAN[k.pose] + '<path class="f" d="M-14-26A29 29 0 0 0-14 26L14 25A25 25 0 0 0 14-25Z"/>');
       sa(a.ujung, 'transform', `translate(${f1(Z[0])} ${f1(Z[1])}) rotate(${f1((w * 180) / Math.PI)}) scale(${u.toFixed(4)} ${(u * k.m).toFixed(4)})`);
     }
-    const B: Titik[] = [[...P.n, 4.4], [...lv(P.n, P.p, 0.17), 7.6], [...lv(P.n, P.p, 0.36), 8.2], [...lv(P.n, P.p, 0.55), 8.6], [...lv(P.n, P.p, 0.8), 8.9], [...P.p, 9]] as Titik[], d = kulit(B);
-    sa(this.bE, 'd', d); sa(this.bF, 'd', d); sa(this.bT, 'd', teduh(B)); sa(this.bT, 'stroke-width', '6');
+    const B: Titik[] = [[...P.n, 4.4], [...lv(P.n, P.p, 0.17), 7.6], [...lv(P.n, P.p, 0.36), 8.2], [...lv(P.n, P.p, 0.55), 8.6], [...lv(P.n, P.p, 0.8), 8.9], [...P.p, 9]] as Titik[], blk = this.o.belakang, d = blk ? punggung(P.n, P.p) : kulit(B);
+    sa(this.bE, 'd', d); sa(this.bF, 'd', d); sa(this.bT, 'd', blk ? halus([0.46, 0.6, 0.74, 0.86].map((k) => lv(P.n, P.p, k))) : teduh(B)); sa(this.bT, 'stroke-width', blk ? '1.7' : '6');
     sa(this.K, 'transform', `translate(${f1(P.k[0])} ${f1(P.k[1])}) rotate(${f1((P.ht * 180) / Math.PI)})`);
     const h = lv(P.n, P.p, 0.32); const he = this.hati.firstElementChild; if (he) sa(he, 'transform', `translate(${f1(h[0] + 1.8)} ${f1(h[1])})`);
     this.at_ = P; if (!this.o.belakang) this.muka(P.muka, kedip);

@@ -1,11 +1,13 @@
 @font-face{font-family:Quicksand;src:url(./aset/quicksand.woff2) format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:Atkinson;src:url(./aset/atkinson.woff2) format('woff2');font-weight:400;font-display:swap}
-:root{--u:max(calc(100vh/900),calc(100vw/1600));--krem:#fff6ea;--tinta:#3a1838;--pink:#f9b3c6}
-@supports(height:100svh){:root{--u:max(calc(100svh/900),calc(100vw/1600))}}
+:root{--h:100vh;--u:max(calc(100vh/900),calc(100vw/1600));--krem:#fff6ea;--tinta:#3a1838;--pink:#f9b3c6}
+@supports(height:100svh){:root{--h:100svh;--u:max(calc(100svh/900),calc(100vw/1600))}}
 *{box-sizing:border-box;margin:0}
 html{background:#0d1233;-webkit-text-size-adjust:100%}
 body{font:400 1.0625rem/1.5 Atkinson,system-ui,sans-serif;color:var(--krem);overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 svg{display:block;width:100%;height:100%;overflow:visible}
+.simpan{position:absolute;width:0;height:0;overflow:hidden}
+.logo{flex:none;fill:currentColor;pointer-events:none}
 h1,h2,.nama,.tombol,button,.judul{font-family:Quicksand,system-ui,sans-serif;font-weight:700}
 h1,h2{font-size:clamp(1.75rem,1.2rem + 2.5vw,3rem);line-height:1.16;letter-spacing:-.01em;text-wrap:balance}
 p{text-wrap:pretty}
@@ -52,16 +54,32 @@ html:not(.js) .ganti>span{grid-area:auto}
 @media(hover:hover){.tombol:hover{transform:translateY(-2px)}}
 :focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #3a1838}
 
-/* 1 room */
-#kamar{height:calc(var(--u)*900);min-height:500px;overflow:hidden;overflow:clip}
+/* 1 room: always as high as the window. --atas and --bawah are the heights of the greeting and of the buttons;
+   --uk is the scale of the picture between them, --geser its place: under the greeting, the rug above the buttons if there is room */
+#kamar{--hk:max(var(--h),500px);--atas:calc(136px + env(safe-area-inset-top));--bawah:calc(147px + env(safe-area-inset-bottom));--tampak:540;--uk:min(var(--u),calc((var(--hk) - var(--bawah) - var(--atas) - 22px)/var(--tampak)));--geser:max(calc(var(--hk) - var(--bawah) - 4px - var(--uk)*812),calc(var(--atas) + 14px - var(--uk)*236));height:var(--hk);overflow:hidden;overflow:clip}
+#kamar .seni{--u:var(--uk);top:var(--geser);overflow:visible}
 #kamar .isi{position:static;padding-top:calc(env(safe-area-inset-top) + 14px)}
 .nama{height:48px;display:flex;align-items:center;justify-content:center;font-size:1rem;opacity:.92}
 .sapa{position:relative;padding-top:4px;text-shadow:0 1px 14px #0b1030cc}
 .sapa .ganti{font-size:clamp(1.15rem,1rem + .6vw,1.45rem);margin-top:6px}
-.aksi{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:12px;padding:0 max(16px,env(safe-area-inset-left)) calc(18px + env(safe-area-inset-bottom))}
-.aksi .tombol{flex:0 1 230px;padding-inline:10px;white-space:nowrap}
-#lampu{position:absolute;z-index:3;left:calc(50% + var(--u)*52);top:calc(var(--u)*430);width:calc(var(--u)*150);height:calc(var(--u)*330);min-width:48px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
-#lampu .label{position:absolute;right:0;top:0;white-space:nowrap;padding:13px 14px 12px;font-size:.95rem;line-height:1.2;color:var(--tinta);background:#fbe9d2;border:1.5px solid #6b4560;border-radius:5px 7px 4px 8px;transform:rotate(-2.5deg);transition:opacity 1s,visibility 1s;animation:ayun 6s ease-in-out infinite}
+.aksi{position:absolute;z-index:3;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(2,minmax(0,230px));justify-content:center;gap:10px 12px;padding:0 max(16px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom))}
+.aksi .tombol{padding-inline:10px;white-space:nowrap}
+/* four small notes on a string */
+.tali{--benang:#a7a1dc;position:relative;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-top:9px}
+.benang{position:absolute;left:-44px;top:-4px;width:calc(100% + 88px);height:12px;fill:none;stroke:var(--benang);stroke-width:1.5px;transition:stroke .6s .9s}.benang path{vector-effect:non-scaling-stroke}
+.tali::before,.tali::after{content:"";position:absolute;top:-7px;left:-47px;width:7px;height:7px;border-radius:50%;background:var(--benang);transition:background-color .6s .9s}.tali::after{left:auto;right:-47px}
+.nota{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:60px;padding-top:5px;font:700 clamp(.8125rem,3.6vw,.9375rem)/1.15 Quicksand,system-ui,sans-serif;text-decoration:none;color:#1d1a4d;background:linear-gradient(160deg,#ffffff38,#ffffff00 60%) #b5b0e0;border:1.5px solid #17184a;border-radius:3px 5px 4px 6px;box-shadow:0 3px 8px #0b103080;transform:rotate(var(--r));touch-action:manipulation;transition:transform .5s ease,color 0s 1.2s}
+.nota:nth-of-type(1){--r:-1.6deg}.nota:nth-of-type(2){--r:1.2deg;top:3px}.nota:nth-of-type(3){--r:-1deg;top:3px}.nota:nth-of-type(4){--r:1.7deg}
+.nota::before{content:"";position:absolute;top:-10px;left:calc(50% - 4px);width:8px;height:13px;border:1.5px solid #17184a;border-radius:2px;background:#6d64ab;transition:background-color .6s .9s,border-color 0s 1.2s}
+/* when the lamp is on, a warm paper fades in over the cold one, like the rest of the room */
+.nota::after{content:"";position:absolute;z-index:-1;inset:-1.5px;border:1.5px solid #6b3a45;border-radius:inherit;background:linear-gradient(160deg,#ffffff38,#ffffff00 60%) #ffdfb4;box-shadow:0 0 20px #ffc27a8c;opacity:0;transition:opacity 2.4s ease}
+.nota .logo{width:25px;height:25px}
+.nota:active{transform:rotate(var(--r)) scale(.97)}
+@media(hover:hover){.nota:hover{transform:rotate(var(--r)) translateY(-2px)}}
+.nyala .nota{color:#4a1f38}.nyala .nota::after{opacity:1}
+.nyala .nota::before{background-color:#c9775c;border-color:#5a2a38}.nyala .tali{--benang:#f0c9a0}
+#lampu{--u:var(--uk);position:absolute;z-index:3;left:calc(50% + var(--u)*52);top:calc(var(--geser) + var(--u)*430);width:calc(var(--u)*150);height:calc(var(--u)*330);min-width:48px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#lampu .label{position:absolute;right:0;bottom:calc(100% - var(--u)*52);white-space:nowrap;padding:13px 14px 12px;font-size:.95rem;line-height:1.2;color:var(--tinta);background:#fbe9d2;border:1.5px solid #6b4560;border-radius:5px 7px 4px 8px;transform:rotate(-2.5deg);transition:opacity 1s,visibility 1s;animation:ayun 6s ease-in-out infinite}
 #lampu .label::after{content:"";position:absolute;right:calc(var(--u)*52);top:100%;width:1.5px;height:calc(var(--u)*40);background:#e8cdb8}
 @keyframes ayun{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(1deg)}}
 .nyala #lampu .label{opacity:0;visibility:hidden}
@@ -106,7 +124,8 @@ html:not(.js) .ganti>span{grid-area:auto}
 /* 2 hug */
 #peluk{height:calc(var(--u)*1040)}
 #peluk .isi{position:absolute;left:0;right:0;top:calc(var(--u)*262);text-shadow:0 1px 16px #0b1030}
-#hati{position:absolute;z-index:3;width:104px;height:104px;margin:-52px 0 0 -52px;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* until the scene runs it waits in the middle, never over the links of the first screen */
+#hati{position:absolute;z-index:3;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #hati:focus-visible{outline-offset:-4px;box-shadow:none}
 #hati svg{overflow:visible;pointer-events:none}
 #hati .undang{transform-origin:0 0;animation:undang 3.6s ease-out infinite}
@@ -124,7 +143,13 @@ html:not(.js) .ganti>span{grid-area:auto}
 .meja{position:relative;margin:22px auto 0;max-width:420px;display:grid;justify-items:center;gap:18px}
 .kertas{position:relative;width:100%;transition:opacity .3s}
 .kertas textarea{display:block;width:100%;height:190px;resize:none;border:1.5px solid #8b6a7d;border-radius:3px 5px 4px 6px;padding:18px 20px 22px;font:400 1.125rem/30px Atkinson,sans-serif;color:var(--tinta);caret-color:#d0466f;background:repeating-linear-gradient(transparent 0 29px,#c9a6a255 29px 30px) 0 18px/100% 100% local,linear-gradient(160deg,#fffaf0,#f8e6d3);transform:rotate(-.7deg)}
+.kertas textarea::placeholder{color:#7d566c;opacity:1}
 .kertas textarea:focus{outline:3px solid #ffc6d4;outline-offset:3px}
+/* the pen waits on the first line until the visitor taps the paper */
+.pena{position:absolute;inset:0;transform:rotate(-.7deg);pointer-events:none}
+.pena::before{content:"";position:absolute;left:18px;top:23px;width:2px;height:23px;border-radius:2px;background:#d0466f;animation:pena 2.6s ease-in-out infinite}
+@keyframes pena{0%,40%,100%{opacity:1}62%,82%{opacity:.08}}
+.kertas textarea:focus~.pena,.kertas textarea:not(:placeholder-shown)~.pena{display:none}
 .hitung{position:absolute;right:14px;bottom:8px;font-size:.85rem;color:#6d4a5f}
 .terbang .kertas,.terbang #lepaskan{opacity:0;pointer-events:none}
 #lepaskan{min-width:170px;transition:opacity .8s,transform .5s}
@@ -134,7 +159,7 @@ html:not(.js) .ganti>span{grid-area:auto}
 .sudah:empty{margin-top:0;min-height:0}
 .tenang{text-wrap:balance;margin:20px auto 0;max-width:30rem;font-size:1rem;color:#f3e6f6}
 #lepas .catatan,#lepas .tenang{text-shadow:0 0 10px #2b2566}
-.lembar{position:fixed;inset:0;z-index:1;pointer-events:none}
+.lembar{position:absolute;inset:0;z-index:1;pointer-events:none}
 .lembar svg{position:absolute;inset:0}
 
 /* 4 night city */
@@ -171,8 +196,8 @@ html:not(.js) .ganti>span{grid-area:auto}
 #pagi .isi::before{inset:-50px -10% auto;height:260px}
 #pagi h2{max-width:15em}
 .ikuti{margin-top:auto;padding-top:calc(var(--u)*345);display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:360px}
-.ikuti .utama{grid-column:1/-1;min-height:58px;font-size:1.1875rem}
-.ikuti .tombol:not(.utama){background:#fff3e2;color:#35153a}
+.ikuti .tombol{justify-content:flex-start;gap:10px;min-height:56px;padding:12px 0 12px calc(50% - 61px);background:#fff3e2;color:#35153a}
+.ikuti .logo{width:26px;height:26px}
 footer{text-wrap:balance;margin:18px 0 calc(16px + env(safe-area-inset-bottom));font-size:1rem;color:#35153a}
 
 /* above everything */
@@ -181,23 +206,34 @@ footer{text-wrap:balance;margin:18px 0 calc(16px + env(safe-area-inset-bottom));
 #suara{position:fixed;z-index:7;top:calc(12px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:48px;min-width:48px;padding:0 15px;font-size:.95rem;color:var(--krem);background:#24235a;border:1.5px solid #cbbfe6;border-radius:22px 26px 21px 25px;cursor:pointer;touch-action:manipulation;transition:background-color .8s,color .8s}
 #suara[aria-pressed=true]{color:var(--tinta);background:#ffdfae;border-color:#6b4560}
 
+/* very narrow phones: the names still fit into their buttons, and the friends sit free */
+@media(max-width:345px){
+  .aksi .tombol{font-size:1rem}
+  .tali{margin-inline:-4px}.nota{font-size:.75rem}
+  .ikuti{padding-top:calc(var(--u)*325)}.ikuti .tombol{gap:7px;padding-left:calc(50% - 57px)}.ikuti .logo{width:22px;height:22px}
+  footer{margin:10px 0 calc(8px + env(safe-area-inset-bottom))}
+}
 @media(min-width:760px){
   .gedung{grid-template-columns:1fr 1fr;column-gap:60px;padding:56px 64px calc(var(--u)*90)}
   .j2{margin-top:96px}.j3{grid-column:1/-1}
   .judul{font-size:1.3125rem}
   .kertas textarea{height:200px}
-  .aksi{padding-bottom:30px}.aksi .tombol{flex-basis:240px;min-height:56px;font-size:1.125rem}
+  #kamar{--atas:168px;--bawah:176px}
+  .aksi{grid-template-columns:repeat(2,240px);gap:14px 12px;padding-bottom:24px}.aksi .tombol{min-height:56px;font-size:1.125rem}
+  .tali{gap:14px;padding-top:11px}.nota{height:72px;gap:5px;font-size:1rem}.nota .logo{width:30px;height:30px}
 }
+@media(min-width:760px) and (min-height:800px){#kamar{--tampak:576}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important}
   .tetes{display:none}
   .js .ganti>span,.kepala-kucing,.pijar,.tombol{transform:none!important;transition-property:opacity,visibility}
+  .nota{transform:rotate(var(--r))!important}
   .nyala .kepala-kucing{transform:translate(2px,-20px) rotate(-5deg)!important}
   .undang{opacity:.6}
 }
 /* without JavaScript every scene brings its own sky */
 html:not(.js) #kamar{background:linear-gradient(#0b1030,#2a2b69);height:auto;min-height:100vh}
-html:not(.js) #kamar .aksi{position:static;padding-top:28px;padding-bottom:40px}
+html:not(.js) #kamar .aksi{position:static;padding:28px 0 40px}
 html:not(.js) #peluk{background:linear-gradient(#2a2b69,#3a3578);height:auto;padding:60px 0}html:not(.js) #peluk .isi{position:static}
 html:not(.js) #lepas{background:linear-gradient(#3a3578,#5a4290);min-height:0;padding:60px 0}
 html:not(.js) #video{background:linear-gradient(#5a4290,#8b5590);padding-bottom:60px}
